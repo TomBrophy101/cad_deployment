@@ -2,48 +2,32 @@ name: Destroy app stack
 
 on:
   workflow_dispatch:
-
-env:
- STATE_FILE: "terraform.tfstate"
+    inputs:
+      service_id:
+        description: "Render Service ID to destroy (e.g. srv-xxxxxxxxxxxxxxxxxxxx)"
+        required: true
+        type: string
 
 jobs:
   destroy_stack:
-    runs-on: ubuntu-26.04
-    permissions: write-all
+    runs-on: ubuntu-latest
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      TF_VAR_render_owner_id: ${{ secrets.RENDER_OWNER_ID }}
+      TF_VAR_database_url: ${{ secrets.DATABASE_URL }}
 
     steps:
-    # Checkout the repository to the GitHub Actions runner
-    - name: Checkout
-      uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    # Install the latest version of Terraform CLI and configure the Terraform CLI configuration file with a Terraform Cloud user API token
-    - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v4
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
 
-    # Initialize a new or existing Terraform working directory by creating initial files, loading any remote state, downloading modules, etc.
-    - name: Terraform Init
-      run: terraform init
+      - name: Terraform Init
+        run: terraform init
 
-    # Generates an execution plan for Terraform
-    - name: Terraform Destroy
-      if: hashFiles(env.STATE_FILE) != ''
-      run: terraform destroy -auto-approve
-      env:
-        AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+      - name: Import Render service into ephemeral state
+        run: terraform import render_web_service.cad_backend "${{ inputs.service_id }}"
 
-    # Save the destroyed state
-    - name: Update the Terraform deployment state
-      if: hashFiles(env.STATE_FILE) != ''
-      run: |
-        git config --local user.email "github-actions[bot]@users.noreply.github.com"
-        git config --local user.name "github-actions[bot]"
-
-        git add ${STATE_FILE}
-        if ! git diff --cached --quiet ${STATE_FILE}; then
-          git commit -m "chore: automated terrafrom state update"
-          git push
-        else
-          echo "No state changes detected, skipping commit"
-        fi
+      - name: Terraform Destroy
+        run: terraform destroy -auto-approve

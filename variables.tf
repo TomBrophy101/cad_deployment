@@ -1,29 +1,23 @@
-variable "aws_region" {
-  description = "Primary AWS region"
+variable "render_owner_id" {
+  description = "Your Render workspace/owner ID (starts with tea- or usr-)"
   type        = string
-  default     = "us-east-1"
 }
 
-variable "instance_name" {
-  description = "Value of the EC2 instance's Name tag"
+variable "service_name" {
+  description = "Name of the Render web service"
   type        = string
-  default     = "sandbox"
+  default     = "cad_backend"
 }
 
-variable "instance_type" {
-  description = "The EC2 instance's type"
+variable "region" {
+  description = "Render deployment region"
   type        = string
-  default     = "t2.micro"		# Standard free tier type
+  default     = "oregon"
 }
 
-variable "app_port" {
-  description = "The HTTP binding port"
-  type        = number
-  default     = 8000
-}
-
-variable "db_pwd" {
-  description = "RDS root user password"
+variable "database_url" {
+  description = "Database connection string (defaults to local SQLite on Render)"
   type        = string
-  default     = "badnif-5vovvo-sehgEh"
+  sensitive   = true
+  default     = "sqlite:///./test.db"
 }
