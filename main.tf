@@ -2,7 +2,7 @@ terraform {
   required_providers {
     render = {
       source  = "render-oss/render"
-      version = "~> 1.3"
+      version = ">= 1.4.0"
     }
   }
 }
@@ -32,6 +32,10 @@ resource "render_web_service" "cad_backend" {
     DATABASE_URL = {
       value = var.database_url
     }
+  }
+
+  lifecycle {
+    ignore_changes = [environment_id]
   }
 }
 
