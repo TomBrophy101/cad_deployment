@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
       TF_VAR_render_owner_id: ${{ secrets.RENDER_OWNER_ID }}
       TF_VAR_database_url: ${{ secrets.DATABASE_URL }}
 
@@ -23,6 +24,10 @@ jobs:
 
       - name: Terraform Init
         run: terraform init
+
+      - name: Import existing Render service
+        if: env.RENDER_SERVICE_ID != ''
+        run: terraform import render_web_service.cad_backend "$RENDER_SERVICE_ID"
 
       - name: Terraform Plan
         run: terraform plan
