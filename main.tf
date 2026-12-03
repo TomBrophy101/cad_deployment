@@ -35,7 +35,7 @@ resource "render_web_service" "cad_backend" {
   }
 
   lifecycle {
-    ignore_changes = [environment_id]
+    ignore_changes = all
   }
 }
 
