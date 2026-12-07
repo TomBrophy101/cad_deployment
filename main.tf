@@ -39,7 +39,31 @@ resource "render_web_service" "cad_backend" {
   }
 }
 
-output "public_url" {
-  value       = render_web_service.cad_backend.url
+resource "render_static_site" "cad_frontend" {
+  name   = "cad_frontend"
+  auto_deploy = true
+  branch = "main"
+  build_command = "npm install && npm run build"
+  publish_path = "dist"
+  repo_url = "https://github.com/TomBrophy101/cad_frontend"
+
+  env_vars = {
+    VITE_API_URL = {
+      value = render_web_service.cad_backend.url
+    }
+  }
+
+  lifecycle {
+    ignore_changes = all
+  }
+}
+
+output "backend_url" {
+  value = render_web_service.cad_backend.url
   description = "The public URL of your Render web service"
+}
+
+output "frontend_url" {
+  value = render_static_site.cad_frontend.url
+  description = "The public URL of your Render static site"
 }
