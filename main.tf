@@ -43,7 +43,7 @@ resource "render_web_service" "cad_backend" {
 
   env_vars = {
     DATABASE_URL = {
-      value = var.database_url
+      value = render_postgres.cad_db.connection_info.internal_connection_string
     }
   }
 
@@ -62,7 +62,7 @@ resource "render_static_site" "cad_frontend" {
 
   env_vars = {
     VITE_API_URL = {
-      value = render_web_service.cad_backend.url
+      value = render_postgres.cad_db.connection_info.internal_connection_string
     }
   }
 
@@ -72,7 +72,7 @@ resource "render_static_site" "cad_frontend" {
 }
 
 output "database_url" {
-  value = render_postgres.cad_db.database_url
+  value = render_postgres.cad_db.id
   description = "The connection URL for your Render Postgres database"
 }
 
