@@ -12,6 +12,19 @@ provider "render" {
   owner_id = var.render_owner_id
 }
 
+resource "render_postgres" "cad_db" {
+  name          = "cad_db"
+  plan          = "free"
+  region        = var.region
+  version       = "16"
+  database_name = "cad_db"
+  database_user = "cad_user"
+
+  lifecycle {
+    ignore_changes = all
+  }
+}
+
 resource "render_web_service" "cad_backend" {
   name          = var.service_name
   plan          = "free"
@@ -56,6 +69,11 @@ resource "render_static_site" "cad_frontend" {
   lifecycle {
     ignore_changes = all
   }
+}
+
+output "database_url" {
+  value = render_postgres.cad_db.database_url
+  description = "The connection URL for your Render Postgres database"
 }
 
 output "backend_url" {
