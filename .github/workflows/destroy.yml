@@ -3,16 +3,20 @@ name: Destroy app stack
 on:
   workflow_dispatch:
     inputs:
-      service_id:
-        description: "Render Service ID to destroy (e.g. srv-xxxxxxxxxxxxxxxxxxxx)"
+      confirm:
+        description: "Type DESTROY to permanently delete the database, backend, and frontend"
         required: true
         type: string
 
 jobs:
   destroy_stack:
+    if: github.event.inputs.confirm == 'DESTROY'
     runs-on: ubuntu-latest
     env:
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+      RENDER_FRONTEND_SERVICE_ID: ${{ secrets.RENDER_FRONTEND_SERVICE_ID }}
+      RENDER_DB_ID: ${{ secrets.RENDER_DB_ID }}
       TF_VAR_render_owner_id: ${{ secrets.RENDER_OWNER_ID }}
       TF_VAR_database_url: ${{ secrets.DATABASE_URL }}
 
@@ -26,8 +30,16 @@ jobs:
       - name: Terraform Init
         run: terraform init
 
-      - name: Import Render service into ephemeral state
-        run: terraform import render_web_service.cad_backend "${{ inputs.service_id }}"
+      - name: Import Render Postgres database
+        if: env.RENDER_DB_ID != ''
+        run: terraform import render_postgres.cad_db "$RENDER_DB_ID"
 
+      - name: Import Render backend service
+        if: env.RENDER_SERVICE_ID != ''
+        run: terraform import render_web_service.cad_backend "$RENDER_SERVICE_ID"
+
+      - name: Import Render frontend site
+        if: env.RENDER_FRONTEND_SERVICE_ID != ''
+        run: terraform import render_static_site.cad_frontend "$RENDER_FRONTEND_SERVICE_ID"
       - name: Terraform Destroy
         run: terraform destroy -auto-approve
