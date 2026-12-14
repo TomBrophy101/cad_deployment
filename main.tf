@@ -53,12 +53,12 @@ resource "render_web_service" "cad_backend" {
 }
 
 resource "render_static_site" "cad_frontend" {
-  name   = "cad_frontend"
-  auto_deploy = true
-  branch = "main"
+  name          = "cad_frontend"
+  auto_deploy   = true
+  branch        = "main"
   build_command = "npm install && npm run build"
-  publish_path = "dist"
-  repo_url = "https://github.com/TomBrophy101/cad_frontend"
+  publish_path  = "dist"
+  repo_url      = "https://github.com/TomBrophy101/cad_frontend"
 
   env_vars = {
     VITE_API_URL = {
@@ -72,16 +72,16 @@ resource "render_static_site" "cad_frontend" {
 }
 
 output "database_url" {
-  value = render_postgres.cad_db.id
+  value       = render_postgres.cad_db.id
   description = "The connection URL for your Render Postgres database"
 }
 
 output "backend_url" {
-  value = render_web_service.cad_backend.url
+  value       = render_web_service.cad_backend.url
   description = "The public URL of your Render web service"
 }
 
 output "frontend_url" {
-  value = render_static_site.cad_frontend.url
+  value       = render_static_site.cad_frontend.url
   description = "The public URL of your Render static site"
 }
